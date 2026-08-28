@@ -1,17 +1,23 @@
 /**
  * NUEMCS — Demo Targets
  * 47 simulated targets for Mission UWC-024
+ * Constrained strictly within Mumbai Harbour Marine Survey Zone (Water Area)
  */
 
 import { TARGET_STATUS, RISK_LEVELS, PRIORITY_LEVELS } from '../utils/constants.js';
 import { calculatePriorityScore, determinePriority, assessEnvironmentalRisk } from '../utils/priority-engine.js';
 
-const BASE_LAT = 18.922;
-const BASE_LNG = 72.833;
+// Mumbai Harbour Deep Water Channel (Zone A & B)
+const BASE_LAT = 18.926;
+const BASE_LNG = 72.852;
 
-// Create realistic scatter around survey zone
+// Marine-bounded coordinate offset
 function pos(dLat, dLng) {
-  return { lat: BASE_LAT + dLat, lng: BASE_LNG + dLng };
+  // Constrain coordinates safely within Mumbai Harbour marine waters:
+  // Lat: 18.914 to 18.938 N | Lng: 72.842 to 72.864 E (100% water channel)
+  const lat = Math.min(18.938, Math.max(18.914, +(BASE_LAT + dLat).toFixed(5)));
+  const lng = Math.min(72.864, Math.max(72.842, +(BASE_LNG + dLng).toFixed(5)));
+  return { lat, lng };
 }
 
 const rawTargets = [
@@ -111,6 +117,32 @@ export const demoTargets = rawTargets.map((raw, index) => {
     lastDetected: detectedAt + (Math.random() * 30 * 60 * 1000),
     lastVerified: raw.status === TARGET_STATUS.VERIFIED_CLEAN ? now - (Math.random() * 60 * 60 * 1000) : null,
     nearSensitiveArea: raw.nearSensitiveArea || false,
+    signalStrength: raw.conf || 85,
+    initialLocation: { ...raw.loc },
+    previousLocations: raw.id === 'D-027' ? [
+      { lat: raw.loc.lat - 0.0004, lng: raw.loc.lng - 0.0005, depth: 18.0, timestamp: detectedAt - 600000 },
+      { lat: raw.loc.lat - 0.0002, lng: raw.loc.lng - 0.0002, depth: 18.2, timestamp: detectedAt - 300000 }
+    ] : [],
+    movement: raw.id === 'D-027' ? {
+      direction: 'NE (045°)',
+      speed: '2.1 m/min',
+      trackingConfidence: 89,
+      behavior: 'DRIFTING TARGET'
+    } : { direction: 'STATIONARY', speed: '0.0 m/min', trackingConfidence: 95, behavior: 'STATIONARY' },
+    environmentalContext: {
+      currentDirection: 'NE (048°)',
+      currentVelocity: '0.4 m/s',
+      tideState: 'INCOMING (FLOOD)',
+      waveHeight: '0.8 m',
+      waterTemp: '24.5 °C',
+      correlation: 'CONSISTENT (Environmental Drift)'
+    },
+    predictedDrift: raw.id === 'D-027' ? {
+      direction: 'NE',
+      projectedLoc: { lat: raw.loc.lat + 0.0005, lng: raw.loc.lng + 0.0006 },
+      projectedDepth: 19.1,
+      estimatedTimeWindow: '+15 min'
+    } : null,
     history: [],
     notes: []
   };

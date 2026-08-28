@@ -194,7 +194,7 @@ export const SONAR_RANGES = [100, 250, 500, 1000];
 // ── Map Config ───────────────────────────────────────────────
 
 export const MAP_CONFIG = {
-  center: [18.922, 72.833], // Mumbai Harbor
+  center: [18.926, 72.852], // Mumbai Harbor Deep Water Survey Channel
   zoom: 14,
   minZoom: 10,
   maxZoom: 19,
@@ -233,3 +233,32 @@ export const SYSTEM_HEALTH_KEYS = {
   NETWORK: 'network',
   DATABASE: 'database'
 };
+
+// ── Operational Workflow Stages ──────────────────────────────
+
+export const WORKFLOW_STAGES = {
+  IDLE: 'IDLE',
+  SCANNING: 'SCANNING',
+  DETECTED: 'DETECTED',
+  REVIEW: 'REVIEW',
+  VERIFY: 'VERIFY',
+  ASSIGN_TEAM: 'ASSIGN_TEAM',
+  CLEANUP: 'CLEANUP',
+  POST_SCAN_RESCAN: 'POST_SCAN_RESCAN',
+  VERIFIED_CLEAR: 'VERIFIED_CLEAR',
+  COMPLETED: 'COMPLETED'
+};
+
+export const WORKFLOW_STAGE_LABELS = {
+  [WORKFLOW_STAGES.IDLE]: 'Sensor Idle',
+  [WORKFLOW_STAGES.SCANNING]: 'Radial Sonar Sweep',
+  [WORKFLOW_STAGES.DETECTED]: 'Anomaly Detected',
+  [WORKFLOW_STAGES.REVIEW]: 'AI Intel Review',
+  [WORKFLOW_STAGES.VERIFY]: 'Human Verification',
+  [WORKFLOW_STAGES.ASSIGN_TEAM]: 'Team Assignment',
+  [WORKFLOW_STAGES.CLEANUP]: 'Physical Cleanup',
+  [WORKFLOW_STAGES.POST_SCAN_RESCAN]: 'Post-Cleanup Rescan',
+  [WORKFLOW_STAGES.VERIFIED_CLEAR]: 'Area Verified Clear',
+  [WORKFLOW_STAGES.COMPLETED]: 'Lifecycle Recorded'
+};
+

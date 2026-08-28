@@ -117,44 +117,72 @@ export function renderDemoController() {
     panel.style.display = 'none';
   });
 
-  // Action 1: Automated Target Lifecycle
+  // Action 1: Automated End-to-End Operational Workflow
   document.getElementById('demo-flow-lifecycle').addEventListener('click', () => {
     panel.style.display = 'none';
-    router.navigate('target-intel?id=D-027');
+    
+    // Step 1: Open Sonar Survey & start sweep
+    router.navigate('sonar-survey');
+    store.setSonarActive(true);
+    store.setScanState('SCANNING');
     if (window._nuemcsToast) {
-      window._nuemcsToast('DEMO RUNNING', 'Executing closed-loop cleanup lifecycle for target D-027', 'INFO');
+      window._nuemcsToast('STAGE 1: SONAR SURVEY', 'Active 360° radial sweep initiated. Tracking anomalies...', 'INFO');
     }
 
-    // Step 1: Confirm Target
+    // Step 2: Sonar Detection of D-027
     setTimeout(() => {
-      store.confirmTarget('D-027');
-      if (window._nuemcsToast) window._nuemcsToast('STEP 1 COMPLETE', 'Target D-027 verified by Operator', 'SUCCESS');
-    }, 1500);
+      store.setScanState('DETECTED');
+      store.selectTarget('D-027');
+      if (window._nuemcsToast) {
+        window._nuemcsToast('STAGE 2: ANOMALY DETECTED', 'D-027 (Possible Fishing Net) at 143° / 320m depth 18.4m', 'CRITICAL');
+      }
+    }, 2000);
 
-    // Step 2: Assign Team
+    // Step 3: Marine Map Localization & Drift Tracking
     setTimeout(() => {
-      store.assignTeamToTarget('D-027', 'TEAM-B');
-      if (window._nuemcsToast) window._nuemcsToast('STEP 2 COMPLETE', 'Assigned Alpha Dive Team to D-027', 'INFO');
-    }, 3500);
+      router.navigate('underwater-map');
+      if (window._nuemcsToast) {
+        window._nuemcsToast('STAGE 3: DIGITAL TWIN SYNC', 'Map focused on D-027. Temporal drift vector: NE @ 2.4 m/min', 'INFO');
+      }
+    }, 4500);
 
-    // Step 3: Start Inspection
+    // Step 4: Review Target Intelligence & Drift
     setTimeout(() => {
-      store.startInspection('D-027', 'TEAM-B');
-      if (window._nuemcsToast) window._nuemcsToast('STEP 3 COMPLETE', 'Team B began underwater extraction', 'INFO');
-    }, 5500);
+      router.navigate('target-intel?id=D-027');
+      if (window._nuemcsToast) {
+        window._nuemcsToast('STAGE 4: INTEL & CURRENT CORRELATION', 'Geometry 91% · Acoustic 84% · Tidal drift consistent', 'INFO');
+      }
+    }, 7000);
 
-    // Step 4: Mark Collected
+    // Step 5: Human Verification & Team Dispatch
     setTimeout(() => {
-      store.markCollected('D-027', 'TEAM-B');
-      if (window._nuemcsToast) window._nuemcsToast('STEP 4 COMPLETE', 'Debris collected. Rescan triggered for verification', 'WARNING');
-    }, 8000);
+      store.confirmTarget('D-027', 'Cdr. R. Sharma');
+      store.assignTeamToTarget('D-027', 'TEAM-A', 'Cdr. R. Sharma');
+      router.navigate('cleanup-ops');
+      if (window._nuemcsToast) {
+        window._nuemcsToast('STAGE 5: VERIFIED & ASSIGNED', 'Ghost Net verified by Operator. Alpha Dive Team dispatched.', 'SUCCESS');
+      }
+    }, 9500);
 
-    // Step 5: Verification Clean
+    // Step 6: Physical Cleanup & Retrieval
     setTimeout(() => {
-      store.verifyClean('D-027');
+      store.startInspection('D-027', 'TEAM-A');
+      store.startCleanup('D-027', 'TEAM-A');
+      store.markCollected('D-027', 'TEAM-A');
       router.navigate('verification');
-      if (window._nuemcsToast) window._nuemcsToast('STEP 5 COMPLETE', 'Target D-027 verified clean via post-cleanup sonar rescan!', 'SUCCESS');
-    }, 11000);
+      if (window._nuemcsToast) {
+        window._nuemcsToast('STAGE 6: DEBRIS RETRIEVED', 'Ghost net retrieved. Post-cleanup rescan required for verification.', 'WARNING');
+      }
+    }, 12500);
+
+    // Step 7: Post-Cleanup Rescan & Area Clearance
+    setTimeout(() => {
+      store.postCleanupRescan('D-027');
+      router.navigate('digital-twin');
+      if (window._nuemcsToast) {
+        window._nuemcsToast('STAGE 7: AREA VERIFIED CLEAR', 'Rescan echo: 0dB (Clear). Complete lifecycle logged in Digital Twin.', 'SUCCESS');
+      }
+    }, 15500);
   });
 
   // Action 2: Ingest New Target

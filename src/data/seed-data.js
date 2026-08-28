@@ -25,12 +25,12 @@ export const seedData = {
     missionId: 'UWC-024',
     name: 'Mumbai Harbour Survey — Zone A & B',
     location: {
-      lat: 18.922,
-      lng: 72.833,
+      lat: 18.926,
+      lng: 72.852,
       name: 'Mumbai Harbour, Maharashtra'
     },
     surveyArea: {
-      bounds: { north: 18.930, south: 18.914, east: 72.843, west: 72.823 },
+      bounds: { north: 18.938, south: 18.914, east: 72.864, west: 72.840 },
       totalArea: 28500 // m²
     },
     startTime: missionStart,
@@ -46,7 +46,7 @@ export const seedData = {
       sensorId: 'SNR-001',
       type: SENSOR_TYPES.SIDE_SCAN_SONAR,
       source: 'Vessel Mount — SV-001',
-      position: { lat: 18.923, lng: 72.831 },
+      position: { lat: 18.925, lng: 72.846 },
       orientation: 185,
       range: 500,
       status: 'ACTIVE',
@@ -56,7 +56,7 @@ export const seedData = {
       sensorId: 'SNR-002',
       type: SENSOR_TYPES.FORWARD_LOOKING_SONAR,
       source: 'Vessel Mount — SV-001',
-      position: { lat: 18.923, lng: 72.831 },
+      position: { lat: 18.925, lng: 72.846 },
       orientation: 185,
       range: 250,
       status: 'ACTIVE',
@@ -66,7 +66,7 @@ export const seedData = {
       sensorId: 'SNR-SIM',
       type: SENSOR_TYPES.SIMULATED,
       source: 'Demo Simulation Engine',
-      position: { lat: 18.922, lng: 72.833 },
+      position: { lat: 18.926, lng: 72.852 },
       orientation: 0,
       range: 500,
       status: 'ACTIVE',
@@ -82,7 +82,7 @@ export const seedData = {
     {
       teamId: 'TEAM-A',
       name: 'Alpha Dive Team',
-      position: { lat: 18.923, lng: 72.837 },
+      position: { lat: 18.926, lng: 72.854 },
       status: TEAM_STATUS.CLEANING,
       assignedTargets: ['D-032'],
       completedTargets: ['D-008', 'D-009', 'D-011', 'D-021', 'D-022', 'D-037', 'D-039', 'D-042', 'D-045'],
@@ -93,7 +93,7 @@ export const seedData = {
     {
       teamId: 'TEAM-B',
       name: 'Bravo Dive Team',
-      position: { lat: 18.920, lng: 72.830 },
+      position: { lat: 18.920, lng: 72.848 },
       status: TEAM_STATUS.AVAILABLE,
       assignedTargets: [],
       completedTargets: ['D-001', 'D-003', 'D-005', 'D-006', 'D-015', 'D-017', 'D-020', 'D-038', 'D-043', 'D-046'],
@@ -104,7 +104,7 @@ export const seedData = {
     {
       teamId: 'TEAM-C',
       name: 'Charlie Dive Team',
-      position: { lat: 18.926, lng: 72.832 },
+      position: { lat: 18.928, lng: 72.858 },
       status: TEAM_STATUS.ASSIGNED,
       assignedTargets: ['D-031'],
       completedTargets: ['D-002', 'D-004', 'D-007', 'D-012', 'D-013', 'D-016', 'D-034', 'D-040', 'D-044', 'D-047'],
@@ -119,7 +119,7 @@ export const seedData = {
     {
       vesselId: 'SV-001',
       name: 'Survey Vessel Samudra',
-      position: { lat: 18.923, lng: 72.831 },
+      position: { lat: 18.924, lng: 72.845 },
       speed: 4.2,
       heading: 185,
       status: VESSEL_STATUS.ACTIVE,
@@ -128,7 +128,7 @@ export const seedData = {
     {
       vesselId: 'SV-002',
       name: 'Support Vessel Neel',
-      position: { lat: 18.919, lng: 72.836 },
+      position: { lat: 18.919, lng: 72.850 },
       speed: 0,
       heading: 90,
       status: VESSEL_STATUS.IDLE,

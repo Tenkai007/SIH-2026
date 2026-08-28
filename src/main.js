@@ -16,6 +16,10 @@ import { renderSidebar } from './components/sidebar.js';
 import { renderHeader } from './components/header.js';
 import { renderDemoController } from './components/demo-controller.js';
 import { renderGeminiCopilot } from './components/gemini-copilot.js';
+import { renderOperatingDesk } from './components/operating-desk.js';
+
+// Expose store globally for helper utilities
+window._nuemcsStore = store;
 
 // Pages
 import loginPage from './pages/login.js';
@@ -123,9 +127,10 @@ app.appendChild(initialContainer);
 router.setContainer(initialContainer);
 router.start();
 
-// Render floating demo scenario controller
+// Render floating demo scenario controller & operational widgets
 renderDemoController();
 renderGeminiCopilot();
+renderOperatingDesk();
 
 // ── Toast Container ──────────────────────────────────────────
 const toastRoot = document.getElementById('toast-root');

@@ -18,6 +18,8 @@ class Store {
   // ── Initialize with seed data ──────────────────────────────
   init(seedData) {
     this._state = JSON.parse(JSON.stringify(seedData));
+    if (!this._state.selectedTargetId) this._state.selectedTargetId = 'D-027';
+    if (!this._state.scanState) this._state.scanState = 'IDLE';
     this._notifyAll();
   }
 
@@ -376,15 +378,103 @@ class Store {
     }
   }
 
-  // ── Sonar Actions ──────────────────────────────────────────
+  // ── Sonar & Operational Workflow Actions ───────────────────
 
   setSonarActive(active) {
     this.set('sonarActive', active);
+    if (!active && this._state.scanState === 'SCANNING') {
+      this.set('scanState', 'IDLE');
+    }
   }
 
   setSonarRange(range) {
     this.set('sonarRange', range);
   }
+
+  setScanState(scanState) {
+    this.set('scanState', scanState);
+  }
+
+  selectTarget(targetId) {
+    this.set('selectedTargetId', targetId);
+    const target = this.getTargetById(targetId);
+    if (target) {
+      this.addAuditEntry('Operator', `Selected target ${targetId} (${target.category}) for active workflow`, targetId, null, target.status);
+    }
+  }
+
+  getSelectedTarget() {
+    const id = this._state.selectedTargetId || 'D-027';
+    return this.getTargetById(id) || (this._state.targets && this._state.targets[0]);
+  }
+
+  addWorkflowEvent(targetId, action, user = 'Operator') {
+    const targets = [...(this._state.targets || [])];
+    const idx = targets.findIndex(t => t.targetId === targetId);
+    const timestamp = Date.now();
+
+    if (idx > -1) {
+      const target = { ...targets[idx] };
+      if (!target.history) target.history = [];
+      target.history.push({ action, timestamp, user });
+      target.lastDetected = timestamp;
+      targets[idx] = target;
+      this.set('targets', targets);
+    }
+
+    this.addAuditEntry(user, `Workflow: ${action}`, targetId, null, null);
+  }
+
+  simulateTargetDrift(targetId = 'D-027') {
+    const targets = [...(this._state.targets || [])];
+    const idx = targets.findIndex(t => t.targetId === targetId);
+    if (idx === -1) return null;
+
+    const target = { ...targets[idx] };
+    const prevLoc = { ...target.location, timestamp: Date.now() - 300000, depth: target.depth };
+    
+    // Shift position slightly along current NE vector (0.0003 lat, 0.0003 lng)
+    const newLat = +(target.location.lat + 0.0003).toFixed(5);
+    const newLng = +(target.location.lng + 0.00035).toFixed(5);
+    const newDepth = +(target.depth + 0.7).toFixed(1);
+
+    target.previousLocations = [...(target.previousLocations || []), prevLoc];
+    target.location = { lat: newLat, lng: newLng };
+    target.depth = newDepth;
+    target.lastDetected = Date.now();
+    target.movement = {
+      direction: 'NE (048°)',
+      speed: '2.4 m/min',
+      trackingConfidence: 92,
+      behavior: 'DRIFTING TARGET'
+    };
+    target.predictedDrift = {
+      direction: 'NE',
+      projectedLoc: { lat: +(newLat + 0.0004).toFixed(5), lng: +(newLng + 0.00045).toFixed(5) },
+      projectedDepth: +(newDepth + 0.8).toFixed(1),
+      estimatedTimeWindow: '+15 min'
+    };
+
+    if (!target.history) target.history = [];
+    target.history.push({
+      action: `Temporal drift recorded: Position updated to ${newLat}°, ${newLng}° (Depth: ${newDepth}m)`,
+      timestamp: Date.now(),
+      user: 'Sonar Rescan'
+    });
+
+    targets[idx] = target;
+    this.set('targets', targets);
+    this.addAlert('POLLUTION_RECURRENCE', ALERT_SEVERITY.INFO, `Target ${targetId} drift updated: 2.4 m/min heading NE`, targetId);
+    return target;
+  }
+
+  postCleanupRescan(targetId = 'D-027') {
+    this.updateTargetStatus(targetId, TARGET_STATUS.VERIFIED_CLEAN, 'Sonar Rescan Verification');
+    this.addWorkflowEvent(targetId, 'Post-cleanup 360° sonar rescan executed. Echo signature: 0dB (No target detected)', 'Sonar System');
+    this.addAlert('CLEANUP_COMPLETED', ALERT_SEVERITY.SUCCESS, `Post-cleanup rescan: ${targetId} echo absent — Area verified clear`, targetId);
+    this.setScanState('COMPLETE');
+  }
+
 
   // ── Alert Actions ──────────────────────────────────────────
 

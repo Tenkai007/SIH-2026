@@ -153,6 +153,16 @@ function renderTargetDetail(container, targetId) {
               <div class="confidence-track"><div class="confidence-fill" style="width:${target.confidence}%;background:${target.confidence > 80 ? 'var(--status-green)' : target.confidence > 60 ? 'var(--status-amber)' : 'var(--status-red)'}"></div></div>
               <span class="confidence-label">${target.confidence}%</span>
             </div>
+
+            <!-- Classification Diagnostic Breakdown -->
+            <div class="section-box-title" style="margin-top:var(--sp-3);font-size:0.68rem;font-weight:700;color:var(--navy);">CLASSIFICATION ANALYSIS FACTORS</div>
+            <div style="font-size:0.7rem;display:flex;flex-direction:column;gap:4px;margin-bottom:var(--sp-3);">
+              <div style="display:flex;justify-content:space-between;"><span>Net-like Geometry</span><strong style="color:var(--status-green);">91%</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Acoustic Signature</span><strong style="color:var(--status-green);">84%</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Dimensions & Aspect</span><strong style="color:var(--status-blue);">78%</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Drift Pattern Match</span><strong style="color:var(--status-green);">89%</strong></div>
+            </div>
+
             <div class="info-row"><span class="info-label">Environmental Risk</span><span class="info-value"><span class="status-badge badge-risk-${target.environmentalRisk?.toLowerCase()}">${target.environmentalRisk}</span></span></div>
             
             <button class="btn btn-secondary btn-sm w-full mt-3" id="btn-gemini-analyze" style="background:#1B2A4A;color:#fff;border-color:#3182CE;display:flex;align-items:center;justify-content:center;gap:6px;">
@@ -163,6 +173,27 @@ function renderTargetDetail(container, targetId) {
             <div style="font-size:0.68rem;color:var(--grey-400);margin-top:var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--grey-50);border-radius:var(--radius-md);">AI-assisted analysis — Human verification required</div>
           </div>
         </div>
+
+        <!-- Temporal Tracking & Environmental Correlation Card -->
+        <div class="card mb-4">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <h4>Drift & Environmental Tracking</h4>
+            <span class="status-badge badge-active" style="font-size:0.6rem;">TELEMETRY</span>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">Target Behavior</span><span class="info-value" style="font-weight:700;color:var(--status-amber);">${target.movement?.behavior || 'DRIFTING TARGET'}</span></div>
+            <div class="info-row"><span class="info-label">Observed Movement</span><span class="info-value">${target.movement?.direction || 'NE (045°)'} @ ${target.movement?.speed || '2.1 m/min'}</span></div>
+            <div class="info-row"><span class="info-label">Local Marine Current</span><span class="info-value">${target.environmentalContext?.currentDirection || 'NE (048°)'} · ${target.environmentalContext?.currentVelocity || '0.4 m/s'}</span></div>
+            <div class="info-row"><span class="info-label">Tide State</span><span class="info-value">${target.environmentalContext?.tideState || 'INCOMING'}</span></div>
+            <div class="info-row"><span class="info-label">Current Correlation</span><span class="info-value" style="color:var(--status-green);font-weight:700;">${target.environmentalContext?.correlation || 'CONSISTENT (Environmental Drift)'}</span></div>
+            <div class="info-row"><span class="info-label">Predicted Search Area</span><span class="info-value" style="color:var(--navy);font-weight:600;">NE Sector (+15m window)</span></div>
+            
+            <button class="btn btn-secondary btn-sm w-full mt-3" id="btn-simulate-rescan" style="font-size:0.72rem;display:flex;align-items:center;justify-content:center;gap:6px;">
+              <span>↻</span> Trigger Sonar Re-scan (Update Drift Position)
+            </button>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header"><h4>Priority</h4></div>
           <div class="card-body">
@@ -232,6 +263,20 @@ function renderTargetDetail(container, targetId) {
       } finally {
         geminiBtn.disabled = false;
       }
+    });
+  }
+
+  // Bind rescan button
+  const rescanBtn = container.querySelector('#btn-simulate-rescan');
+  if (rescanBtn) {
+    rescanBtn.addEventListener('click', () => {
+      rescanBtn.disabled = true;
+      rescanBtn.innerHTML = '<span>⏳</span> Executing Sonar Sweep...';
+      setTimeout(() => {
+        const updated = store.simulateTargetDrift(target.targetId);
+        window._nuemcsToast?.('DRIFT UPDATED', `Target ${target.targetId} re-localized. Drift vector recorded.`, 'INFO');
+        renderTargetDetail(container, target.targetId);
+      }, 700);
     });
   }
 }
