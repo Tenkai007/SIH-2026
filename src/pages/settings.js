@@ -2,95 +2,67 @@
  * NUEMCS — Settings Page
  */
 import store from '../store.js';
-import { DEFAULT_WEIGHTS } from '../utils/priority-engine.js';
 
 export default {
   mount(container) {
     container.className = 'main-content';
-    const health = store.get('systemHealth') || {};
-    const sensors = store.get('sensors') || [];
-    const auditLog = (store.get('auditLog') || []).slice(0, 20);
+    const user = store.get('currentUser') || {};
 
     container.innerHTML = `
       <div class="page-header">
-        <div class="page-header-left"><h1 class="page-title">Settings</h1><p class="page-subtitle">System configuration, health, and audit trail</p></div>
+        <div class="page-header-left"><h1 class="page-title">Settings</h1><p class="page-subtitle">User preferences and account settings</p></div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-4);">
-        <div class="card">
-          <div class="card-header"><h4>System Health</h4></div>
+      <div style="max-width:600px;">
+        <div class="card" style="margin-bottom:var(--sp-4);">
+          <div class="card-header"><h4>User Profile</h4></div>
           <div class="card-body">
-            ${Object.entries(health).map(([k, v]) => `
-              <div class="info-row">
-                <span class="info-label" style="text-transform:capitalize;">${k.replace(/([A-Z])/g, ' $1')}</span>
-                <span class="status-badge badge-connected"><span class="status-dot"></span>${v}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h4>Sensor Sources</h4></div>
-          <div class="card-body">
-            ${sensors.map(s => `
-              <div style="margin-bottom:var(--sp-3);padding-bottom:var(--sp-3);border-bottom:1px solid var(--grey-50);">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                  <span style="font-weight:700;font-size:0.82rem;">${s.sensorId}</span>
-                  <span class="status-badge ${s.status === 'ACTIVE' ? 'badge-active' : 'badge-offline'}"><span class="status-dot"></span>${s.status}</span>
-                </div>
-                <div style="font-size:0.72rem;color:var(--grey-400);">${s.type} · ${s.source} · Range: ${s.range}m</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-4);">
-        <div class="card">
-          <div class="card-header"><h4>Priority Engine Weights</h4></div>
-          <div class="card-body">
-            <div style="font-size:0.72rem;color:var(--grey-400);margin-bottom:var(--sp-3);">Configurable weights for priority score calculation</div>
-            ${Object.entries(DEFAULT_WEIGHTS).map(([k, v]) => `
-              <div class="info-row">
-                <span class="info-label" style="text-transform:capitalize;">${k.replace(/([A-Z])/g, ' $1')}</span>
-                <span class="info-value">${(v * 100).toFixed(0)}%</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h4>Demo Mode</h4></div>
-          <div class="card-body">
-            <div style="padding:var(--sp-3) var(--sp-4);background:var(--status-amber-bg);border:1px solid var(--status-amber-border);border-radius:var(--radius-md);font-size:0.75rem;color:var(--status-amber);font-weight:600;margin-bottom:var(--sp-4);">
-              ⚠ DEMO / SIMULATION MODE — All data is simulated for SIH 2026 demonstration
+            <div class="info-row">
+              <span class="info-label">Name</span>
+              <span class="info-value">${user.name || 'Cdr. R. Sharma'}</span>
             </div>
-            <div class="info-row"><span class="info-label">Simulation</span><span class="info-value">${store.get('simulationMode') ? 'Active' : 'Off'}</span></div>
-            <div class="info-row"><span class="info-label">Sonar</span><span class="info-value">${store.get('sonarActive') ? 'Scanning' : 'Idle'}</span></div>
-            <div class="info-row"><span class="info-label">Data Source</span><span class="info-value">Simulated</span></div>
+            <div class="info-row">
+              <span class="info-label">Role</span>
+              <span class="info-value">${user.role || 'Mission Operator'}</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header"><h4>Audit Trail</h4></div>
-        <div class="data-table-wrapper" style="max-height:400px;overflow-y:auto;">
-          <table class="data-table">
-            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Previous</th><th>New</th></tr></thead>
-            <tbody>
-              ${auditLog.map(e => `
-                <tr>
-                  <td class="td-mono">${new Date(e.timestamp).toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}</td>
-                  <td>${e.user}</td>
-                  <td>${e.action}</td>
-                  <td class="td-id">${e.targetId || '—'}</td>
-                  <td>${e.previousState || '—'}</td>
-                  <td>${e.newState || '—'}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+        <div class="card" style="margin-bottom:var(--sp-4);">
+          <div class="card-header"><h4>Language</h4></div>
+          <div class="card-body">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Display Language</label>
+              <select class="form-select" id="settings-language">
+                <option value="en" selected>English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="bn">বাংলা (Bengali)</option>
+                <option value="mr">मराठी (Marathi)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:var(--sp-4);">
+          <div class="card-header"><h4>Account</h4></div>
+          <div class="card-body">
+            <button class="btn btn-danger" id="settings-logout-btn" style="width:100%;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              Logout
+            </button>
+          </div>
         </div>
       </div>
     `;
+
+    // Logout handler
+    container.querySelector('#settings-logout-btn')?.addEventListener('click', () => {
+      window.location.hash = '#/login';
+    });
   },
   unmount() {}
 };

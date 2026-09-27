@@ -47,18 +47,23 @@ function render(container) {
         </div>
       </div>
       <div class="card">
-        <div class="card-header"><h4>Shared Mission State</h4></div>
-        <div class="card-body">
-          <div style="font-size:0.72rem;color:var(--grey-500);margin-bottom:var(--sp-4);">Demonstrates target synchronization across all connected nodes</div>
-          <div class="section-box">
-            <div class="section-box-title">Sync Example</div>
-            <div class="timeline" style="font-size:0.72rem;">
-              <div class="timeline-item info"><div class="timeline-dot"></div><div class="timeline-title">Boat A detects target</div><div class="timeline-desc">Target created in local state</div></div>
-              <div class="timeline-item info"><div class="timeline-dot"></div><div class="timeline-title">Target synchronized</div><div class="timeline-desc">Propagated to all connected nodes</div></div>
-              <div class="timeline-item info"><div class="timeline-dot"></div><div class="timeline-title">Team B receives target</div><div class="timeline-desc">Assignment and priority visible</div></div>
-              <div class="timeline-item success"><div class="timeline-dot"></div><div class="timeline-title">Collection confirmed</div><div class="timeline-desc">Update propagated back to all nodes</div></div>
-            </div>
-          </div>
+        <div class="card-header"><h4>Audit Trail</h4></div>
+        <div class="data-table-wrapper" style="max-height:300px;overflow-y:auto;">
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Previous</th><th>New</th></tr></thead>
+            <tbody>
+              ${(store.get('auditLog') || []).slice(0, 15).map(e => `
+                <tr>
+                  <td class="td-mono">${new Date(e.timestamp).toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}</td>
+                  <td>${e.user}</td>
+                  <td>${e.action}</td>
+                  <td class="td-id">${e.targetId || '—'}</td>
+                  <td>${e.previousState || '—'}</td>
+                  <td>${e.newState || '—'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
